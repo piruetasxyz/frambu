@@ -4,7 +4,13 @@ name: Actualizar capturas del esquemático y la placa
 # y las deja en docs/images/. También regenera la tabla de Bill of materials
 # en docs/frambu.md (ver docs/generar_bom.py). Si se cambia la revisión
 # activa (por ejemplo v-0-rev-a -> v-0-rev-b), hay que actualizar las rutas de "paths"
-# abajo, la variable REVISION, y REVISION en docs/generar_bom.py.
+# abajo, la variable REVISION, y REVISION en docs/generar_bom.py, y
+# "proyecto" en kicad-retrata.yml (de ahí lo lee el video).
+#
+# Antes de las capturas, el job "girar" renderiza el video de la placa
+# girando, con el estilo estándar de popucompus, en
+# docs/videos/frambu-placa-3d-giro.mp4. Al terminar este workflow se
+# dispara "Desplegar GitHub Pages", que publica todo.
 on:
   push:
     branches:
@@ -12,6 +18,7 @@ on:
     paths:
       - "frambu-v-0-rev-a/*.kicad_sch"
       - "frambu-v-0-rev-a/frambu-v-0-rev-a.kicad_pcb"
+      - "kicad-retrata.yml"
   workflow_dispatch: {}
 
 permissions:
@@ -22,12 +29,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Video del render 3D de la placa girando; hace commit si cambia. El estilo
+  # y los pasos están en
+  # https://github.com/piruetasxyz/popucompus/blob/main/.github/workflows/girar-placa.yml
+  girar:
+    if: github.repository == 'piruetasxyz/frambu'
+    uses: piruetasxyz/popucompus/.github/workflows/girar-placa.yml@main
+    secrets: inherit
+
   capturas:
+    needs: girar
     if: github.repository == 'piruetasxyz/frambu'
     runs-on: ubuntu-latest
     steps:
+      # Se clona la punta de la rama, no el commit que disparó la corrida,
+      # para incluir el video que girar pudo haber agregado; si no, el push
+      # de las capturas sería rechazado.
       - name: Clonar repositorio
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - name: Generar capturas con kicad-cli
         run: |

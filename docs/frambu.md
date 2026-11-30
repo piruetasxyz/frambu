@@ -12,6 +12,8 @@ Generados automáticamente por GitHub Actions a partir de `frambu-v-0-rev-a/fram
 
 ![Placa de frambu v-0-rev-a](./images/frambu-v-0-rev-a-placa.svg)
 
+<video src="./videos/frambu-placa-3d-giro.mp4" autoplay loop muted playsinline width="540">Render 3D de la placa de frambu v-0-rev-a.</video>
+
 ## Bill of materials (v-0-rev-a)
 
 Generado a partir de `frambu-v-0-rev-a/frambu-v-0-rev-a.kicad_sch`. No confundir con `frambu-v-0-rev-a/bom.csv`, que se escribe a mano para generar la biblioteca local.
